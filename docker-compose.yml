@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  opentodo:
+    image: ghcr.io/opentodoapp/opentodo:stable
+    container_name: opentodo
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - opentodo-data:/data
+    environment:
+      # URL pública para cookies seguras y comprobación Origin
+      - OPENTODO_BASE_URL=https://todo.ejemplo.com
+      # Publicar solo en localhost detrás de proxy inverso
+      - OPENTODO_BIND=127.0.0.1
+      # Puerto del contenedor (por defecto 8080)
+      - OPENTODO_PORT=8080
+      # Permitir registro tras la primera cuenta (por defecto false)
+      - OPENTODO_ALLOW_SIGNUP=false
+      # Token de configuración inicial (16+ chars)
+      - OPENTODO_SETUP_TOKEN=token-seguro-cambiar
+      # Código de configuración único desde logs ("required" para activar)
+      - OPENTODO_SETUP_CODE=required
+      # Nivel de log: debug, info, warn, error
+      - OPENTODO_LOG_LEVEL=info
+      # Activar CalDAV (/dav/)
+      - OPENTODO_CALDAV=true
+      # Activar endpoint MCP (/mcp/)
+      - OPENTODO_MCP=true
+      # Web push para recordatorios (on por defecto, "off" para desactivar)
+      - OPENTODO_PUSH=off
+      # Límites de importación (MB)
+      - OPENTODO_IMPORT_MAX_MB=20
+      # Días de retención en papelera (0 = manual)
+      - OPENTODO_TRASH_RETENTION_DAYS=30
+      # Configuración de copias de seguridad programadas
+      - OPENTODO_BACKUP_DESTINATION=local
+      - OPENTODO_BACKUP_SCHEDULE=daily
+      - OPENTODO_BACKUP_TIME=03:00
+      - OPENTODO_BACKUP_KEEP=7
+      - OPENTODO_BACKUP_LOCAL_DIR=/data/backups
+    healthcheck:
+      test: ["CMD", "/opentodo", "healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  opentodo-data:
+    driver: local
